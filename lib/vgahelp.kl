@@ -1,0 +1,56 @@
+;; vgahelp.kl — VGA text mode helper library
+
+;; fix sized variables for easy usage
+def vga_height: pub, u8 = 25;
+def vga_width:  pub, u8 = 80;
+def vga_buffer: pub, *u16 = 0xB8000;   
+
+;; vga colors enum
+list::enum vga_colors {
+    Vga_black   = 0x00,
+    Vga_blue    = 0x01,
+    Vga_green   = 0x02,
+    Vga_cyan    = 0x03,
+    Vga_red     = 0x04,
+    Vga_magenta = 0x05,
+    Vga_l_grey  = 0x07,
+    Vga_white   = 0x0F
+}
+
+
+;; clear the screen
+init::exec vga_clear[nul] -> void {
+    for (def i: mut, u16 = 0; i < 80 * 25; i++)>>do {
+        vga_buffer[i] = ' ' | (Vga_white << 8);
+    }
+    ret;
+}
+
+;; put character
+init::exec vga_putc[pos: u16, ch: u8, color: u8] -> void {
+    vga_buffer[pos] = ch | (color << 8);
+    ret;
+}
+
+;; Print raw strings
+init::exec vga_kprint[msg: *u8, color: u8] -> void {
+    def i: mut, u16 = 0;
+    while (msg[i] != 0)>>do {
+        vga_buffer[i] = msg[i] | (color << 8);
+        i++;
+    }
+    ret;
+}
+
+;; input byte
+init::exec inb[port: u16] -> void {
+    raw::inb[port];
+
+    ret;
+}
+
+
+;; output byte
+init::exec outb[port: u16, val: u8] -> u8 {
+    
+}
