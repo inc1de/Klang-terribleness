@@ -20,4 +20,6 @@ The extension includes snippets for entry functions, functions, interrupt handle
 
 Open this folder as a VS Code extension project and press F5 to launch an Extension Development Host. The extension manifest is `package.json`.
 
+To show the K and KL icons in the Explorer, install the packaged extension and run **Preferences: File Icon Theme**, then select **K File Icons**. VS Code keeps the active file icon theme as a user setting, so installing or updating the extension does not switch themes automatically.
+
 Repository: https://github.com/sickbssick/Klang

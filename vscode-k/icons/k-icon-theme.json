@@ -1,10 +1,10 @@
 {
   "iconDefinitions": {
     "_k_file": {
-      "iconPath": "./k-file.svg"
+      "iconPath": "./kimg.svg"
     },
     "_kl_file": {
-      "iconPath": "./kl-file.svg"
+      "iconPath": "./klimg.svg"
     }
   },
   "fileExtensions": {
