@@ -2,9 +2,11 @@
   "name": "k-lang",
   "displayName": "K Language",
   "description": "Syntax highlighting, snippets, comments, and custom icons for the K programming language (.k, .kl).",
-  "version": "0.2.1",
+  "version": "0.2.2",
+  "icon": "./icons/extension-icon.png",
   "main": "./extension.js",
   "publisher": "klang",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "vscode": "^1.75.0"
   },

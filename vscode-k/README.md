@@ -16,6 +16,8 @@ Completions include K syntax and built-in types. After `$unpack-> <`, the extens
 
 The extension includes snippets for entry functions, functions, interrupt handlers, output, conditions, loops, classes, and enums. Use the snippet picker or type a snippet prefix and accept a completion.
 
+The extension package declares `icons/extension-icon.png` as its Marketplace icon. K and KL source files use the separate file icons from the K File Icons theme.
+
 ## Install from this folder
 
 Open this folder as a VS Code extension project and press F5 to launch an Extension Development Host. The extension manifest is `package.json`.

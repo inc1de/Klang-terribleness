@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="K is a typed systems programming language for native programs, kernels, and UEFI experiments.">
+  <meta property="og:title" content="K Language">
+  <meta property="og:description" content="Low-level control. Clear, typed code.">
+  <meta property="og:image" content="../assets/klang-banner.svg">
+  <title>K Language — Low-level control, clear code</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, Segoe UI, sans-serif; background: #0b1020; color: #f5f6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1080px; margin: auto; padding: 56px 28px 80px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 16px; font-size: 20px; font-weight: 800; }
+    .mark { color: #ff1763; font-size: 64px; line-height: .8; font-weight: 900; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    a { color: #ff7a9f; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .hero { padding: 112px 0 84px; max-width: 760px; }
+    .eyebrow { color: #9da8cc; letter-spacing: .18em; text-transform: uppercase; font-size: 13px; }
+    h1 { font-size: clamp(48px, 9vw, 88px); line-height: .98; margin: 18px 0 24px; }
+    .lead { color: #c5cbe1; font-size: 22px; line-height: 1.55; max-width: 660px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+    .button { padding: 14px 20px; border-radius: 10px; background: #ff1763; color: white; font-weight: 700; }
+    .button.secondary { background: #1b2340; border: 1px solid #354064; }
+    .code { background: #080c17; border: 1px solid #2a3558; border-radius: 16px; padding: 24px; overflow-x: auto; color: #edf0fa; font: 16px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .pink { color: #ff6c98; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 56px; }
+    .card { background: #11182d; border: 1px solid #263253; border-radius: 14px; padding: 22px; }
+    .card h2 { font-size: 18px; margin: 0 0 10px; }
+    .card p { color: #b8c0dc; line-height: 1.6; margin: 0; }
+    footer { margin-top: 70px; color: #929dbf; font-size: 14px; }
+    @media (max-width: 640px) { header { align-items: flex-start; flex-direction: column; } .hero { padding-top: 80px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark">K</span><span>K Language</span></div>
+      <nav>
+        <a href="https://github.com/sickbssick/Klang">GitHub</a>
+        <a href="https://github.com/sickbssick/Klang/releases">Downloads</a>
+        <a href="https://github.com/sickbssick/Klang/tree/main/learn-K">Learn K</a>
+      </nav>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Systems language · K 0.6.0</div>
+      <h1>Low-level control.<br>Clear, typed code.</h1>
+      <p class="lead">K is a small systems programming language for native programs, kernels, and UEFI experiments. Use explicit types, direct memory access, and portable `.kl` libraries with one compiler.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/sickbssick/Klang/releases">Get K</a>
+        <a class="button secondary" href="https://github.com/sickbssick/Klang">Explore the repository</a>
+      </div>
+    </section>
+    <pre class="code"><span class="pink">$unpack-&gt; &lt;Safe&gt;;</span>
+$entry-&gt; &lt;main&gt;;
+
+init::exec main[safe::nul] -&gt; i32 {
+    safe::print["Hello, K!\n"];
+    ret 0;
+}</pre>
+    <section class="features">
+      <article class="card"><h2>Typed systems code</h2><p>Use signed and unsigned integers, floating-point values, pointers, fixed arrays, classes, and enums.</p></article>
+      <article class="card"><h2>Native and freestanding</h2><p>Build hosted programs or work close to the machine with inline assembly, port I/O, and kernel mode.</p></article>
+      <article class="card"><h2>Automatic K libraries</h2><p>Import `.kl` libraries from project and compiler `lib/` folders without writing a long include path.</p></article>
+      <article class="card"><h2>Editor support</h2><p>The VS Code extension includes syntax highlighting, compiler diagnostics, completions, and K file icons.</p></article>
+    </section>
+    <footer>K Language is proprietary software. See the repository license for terms.</footer>
+  </main>
+</body>
+</html>

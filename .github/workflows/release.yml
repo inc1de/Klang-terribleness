@@ -18,23 +18,28 @@ jobs:
       - name: Verify kcc binaries
         run: |
           chmod +x kcc
-          ./kcc --version
+          VERSION=$(cat VERSION)
+          ./kcc --version | grep -Fx "kcc ${VERSION}"
           file kcc.exe
+          strings kcc.exe | grep -F "kcc ${VERSION}"
 
       - name: Create release archives
         run: |
           TAG=${GITHUB_REF#refs/tags/}
           mkdir -p dist/klang-${TAG}-linux-x86_64
           cp kcc README.md dist/klang-${TAG}-linux-x86_64/
-          cp -r examples dist/klang-${TAG}-linux-x86_64/
+          cp LICENSE VERSION ROADMAP.md dist/klang-${TAG}-linux-x86_64/
+          cp -r examples lib learn-K dist/klang-${TAG}-linux-x86_64/
           tar -czf klang-${TAG}-linux-x86_64.tar.gz -C dist klang-${TAG}-linux-x86_64
 
           mkdir -p dist/klang-${TAG}-windows-x86_64
-          cp kcc.exe README.md dist/klang-${TAG}-windows-x86_64/
-          cp -r examples dist/klang-${TAG}-windows-x86_64/
+          cp kcc.exe README.md LICENSE VERSION ROADMAP.md build.ps1 dist/klang-${TAG}-windows-x86_64/
+          cp -r examples lib learn-K dist/klang-${TAG}-windows-x86_64/
           (cd dist && zip -r ../klang-${TAG}-windows-x86_64.zip klang-${TAG}-windows-x86_64)
 
           cp kcc.exe kcc-${TAG}-windows-x86_64.exe
+          npm install --global @vscode/vsce
+          (cd vscode-k && vsce package --no-dependencies --allow-missing-repository --out ../k-lang-${TAG}.vsix)
           echo "TAG=${TAG}" >> $GITHUB_ENV
 
       - name: Upload release
@@ -43,6 +48,8 @@ jobs:
           name: "K Language ${{ env.TAG }}"
           body: |
             ## K Language ${{ env.TAG }}
+
+            K is a statically typed systems language for native applications, freestanding programs, kernels, and UEFI experiments. This release includes Linux and Windows x86-64 compilers, the standard `.kl` libraries, examples, learning material, and the VS Code extension package.
 
             ### Linux
             - Extract `klang-${{ env.TAG }}-linux-x86_64.tar.gz` and run `kcc`.
@@ -53,5 +60,6 @@ jobs:
             klang-${{ env.TAG }}-linux-x86_64.tar.gz
             klang-${{ env.TAG }}-windows-x86_64.zip
             kcc-${{ env.TAG }}-windows-x86_64.exe
+            k-lang-${{ env.TAG }}.vsix
           draft: false
           prerelease: false

@@ -31,6 +31,6 @@ Safe formatted output looks like this:
 
 safe::print["count=%d, label=%s\n", count, label];
 
-The documented format forms include %d for integer, %dd for floating point, %s for string, %c for character, %b for boolean, and %% for a percent sign.
+The print format forms include %d for signed integer, %u for unsigned integer, %dd for floating point, %s for string, %c for character, %b for boolean, and %% for a percent sign. Input with safe::getin accepts mutable i64 with %d, u64 with %u, f64 with %dd, and char with %c.
 
 Comments use ;; for a line or ;* and *; around a block. These delimiters are part of the language syntax.

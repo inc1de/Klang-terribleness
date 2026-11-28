@@ -1,14 +1,39 @@
 # K Language
 
-K is a statically typed systems language with a self-hosted compiler named `kcc`. Its current syntax and supported constructs are defined by the compiler in `self/`. This guide documents those constructs and keeps examples within that syntax.
+![K Language](assets/klang-banner.svg)
+
+K is a statically typed systems language for low-level programs, kernels, and UEFI experiments. The `kcc` compiler turns K source into native x86-64 programs, with hosted and freestanding modes for Linux and Windows.
+
+**K 0.6.0** · **Linux x86-64** · **Windows x86-64** · **Self-hosted compiler**
+
+K keeps a small syntax and exposes systems-level control through typed pointers, fixed-size arrays, direct memory access, port I/O, and inline assembly. K libraries use `.kl` files and are found automatically in project and compiler `lib/` folders.
+
+## Why K
+
+- Write a small native program with explicit types and predictable low-level access.
+- Reuse `.kl` libraries without adding a library search flag for the standard `lib/` folders.
+- Build hosted applications, freestanding programs, and kernel or UEFI experiments with one compiler.
+- Use the K extension for VS Code for syntax highlighting, diagnostics, completions, and file icons.
+
+The language and compiler are under active development. The compiler defines the supported grammar; this guide follows it without extending K syntax. See the [roadmap](ROADMAP.md) and [learning guide](learn-K/README.md).
+
+Explore the [K project landing page](site/index.html) for a short introduction and links to downloads.
 
 ## Install and compile
 
-Use the release binary for your platform and make it executable on Linux:
+Download the compiler from the [GitHub Releases](https://github.com/sickbssick/Klang/releases) page.
+
+On Linux:
 
 ```sh
 chmod +x kcc
 ./kcc --version
+```
+
+On Windows, open PowerShell in the extracted folder:
+
+```powershell
+.\kcc.exe --version
 ```
 
 Compile and run a program:
@@ -16,6 +41,13 @@ Compile and run a program:
 ```sh
 kcc hello.k -o hello
 ./hello
+```
+
+On Windows:
+
+```powershell
+.\kcc.exe .\examples\hello.k -o .\hello.exe
+.\hello.exe
 ```
 
 Common compiler options:
@@ -40,7 +72,9 @@ Common compiler options:
 
 ## Libraries
 
-`$unpack->` includes a `.kl` source library in the program. The compiler searches the importing file's directory, the current working directory, directories passed with `-I`, and its configured library directories. A `lib` directory in the current working directory is searched automatically, so a project can keep reusable libraries there:
+`$unpack->` includes a `.kl` source library in the program. If a project or compiler library folder contains `iostream.kl`, `$unpack-> <iostream>;` finds it by name. The compiler searches beside the importing file, the current directory, `lib/` under the current directory, the compiler's own `lib/` directory, and any optional directories passed with `-I`. Library lookup works with Windows and POSIX path separators.
+
+That lets a project keep reusable libraries next to its sources:
 
 ```text
 project/
@@ -54,6 +88,8 @@ $unpack-> <vgahelp.kl>;
 ```
 
 The `.kl` file is parsed and compiled as part of the program. It is not a separately linked object. Use `-l` for external system libraries such as `-lm`.
+
+No `-I` flag is needed for the project or compiler `lib/` folders. `-I` remains available for extra include directories.
 
 ## Program structure
 
@@ -150,7 +186,7 @@ list::enum Direction {
 
 ## Safe I/O and low-level operations
 
-`safe::print[format, values...]` and `safe::getin[format, destinations...]` provide formatted I/O. Supported format specifiers include `%d` for integer, `%dd` for floating point, `%s` for string, `%c` for character, `%b` for boolean, and `%%` for a percent sign.
+`safe::print[format, values...]` supports `%d` for signed integers, `%u` for unsigned integers, `%dd` for floating point, `%s` for strings, `%c` for characters, `%b` for booleans, and `%%` for a percent sign. `safe::getin[format, destinations...]` accepts mutable `i64` with `%d`, `u64` with `%u`, `f64` with `%dd`, and `char` with `%c`.
 
 Low-level constructs include `raw::asm["..."];`, `raw::inb[port]`, `raw::inw[port]`, `raw::outb[port, value];`, and `raw::outw[port, value];`. `sizeof[type]` returns a type's size. Use `-ff` or `-kernel` for freestanding targets; kernel programs can also provide a linker script with `-T`.
 
@@ -160,7 +196,9 @@ Low-level constructs include `raw::asm["..."];`, `raw::inb[port]`, `raw::inw[por
 
 ## VS Code
 
-Install the extension in `vscode-k/`. It provides syntax highlighting, snippets, compiler diagnostics, and completions for K constructs and library imports. Set `k.kccPath` in VS Code settings if `kcc` is not on `PATH`. Diagnostics use the configured compiler; library imports in the open project are suggested while completing `$unpack->`.
+Install the extension from `vscode-k/` or from the Marketplace package when published. It provides syntax highlighting, snippets, compiler diagnostics, completions, a K file icon, and a K Library icon. Set `k.kccPath` in VS Code settings if `kcc` is not on `PATH`. Select **K File Icons** from the File Icon Theme picker to show the file icons.
+
+The extension's Marketplace icon is [`vscode-k/icons/extension-icon.png`](vscode-k/icons/extension-icon.png).
 
 ## Learning material
 
@@ -175,4 +213,10 @@ The [`learn-K/`](learn-K/) folder contains a guided introduction, language refer
 
 ## License
 
-See the repository license and release terms before redistributing the compiler.
+K is proprietary. See [`LICENSE`](LICENSE) for the project terms. All rights are reserved.
+
+## Contributing and support
+
+Use [GitHub Issues](https://github.com/sickbssick/Klang/issues) for compiler bug reports and feature requests. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending patches. Security issues should follow [`SECURITY.md`](SECURITY.md).
+
+For licensing or partnership enquiries, contact Sick666 at sickbssick@gmail.com.
