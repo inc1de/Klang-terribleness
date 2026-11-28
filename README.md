@@ -1,6 +1,6 @@
 # K Language
 
-![K Language](assets/klang-banner.svg)
+![K Language](vscode-k/icons/kimg.svg)
 
 K is a statically typed systems language for low-level programs, kernels, and UEFI experiments. The `kcc` compiler turns K source into native x86-64 programs, with hosted and freestanding modes for Linux and Windows.
 
