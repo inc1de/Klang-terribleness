@@ -1,0 +1,38 @@
+FIRST PROGRAM
+
+Create hello.k with this program:
+
+$unpack-> <Safe>;
+$entry-> <main>;
+
+init::exec main[safe::nul] -> i32 {
+    safe::print["Hello, K!\n"];
+    ret 0;
+}
+
+Compile and run it with:
+
+kcc hello.k -o hello
+./hello
+
+$unpack-> <Safe>; enables the hosted Safe runtime. $entry-> <main>; names the entry function. init::exec starts a normal function declaration. The bracket list contains its parameters; safe::nul means the function takes no parameters. The arrow gives its return type. ret returns a value, and each statement ends in a semicolon.
+
+Variables use def and require an explicit type:
+
+def answer: i64 = 42;
+def message: *u8 = "ready";
+
+Variables cannot be reassigned unless declared mutable:
+
+def counter: mut, i64 = 0;
+counter++;
+
+Functions can take typed parameters and return typed values:
+
+init::exec multiply[a: i64, b: i64] -> i64 {
+    ret a * b;
+}
+
+Call a function with square brackets:
+
+def result: i64 = multiply[6, 7];

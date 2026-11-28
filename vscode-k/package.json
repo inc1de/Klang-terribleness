@@ -1,0 +1,104 @@
+{
+  "name": "k-lang",
+  "displayName": "K Language",
+  "description": "Syntax highlighting, snippets, comments, and custom icons for the K programming language (.k, .kl).",
+  "version": "0.2.0",
+  "main": "./extension.js",
+  "publisher": "klang",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "activationEvents": [
+    "onLanguage:k",
+    "onLanguage:kl"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "K Language",
+      "properties": {
+        "k.kccPath": {
+          "type": "string",
+          "default": "kcc",
+          "description": "Path to the K compiler executable."
+        },
+        "k.enableDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run kcc on open K documents and show compiler diagnostics."
+        },
+        "k.diagnosticDelay": {
+          "type": "number",
+          "default": 500,
+          "minimum": 100,
+          "maximum": 5000,
+          "description": "Delay in milliseconds before refreshing compiler diagnostics."
+        }
+      }
+    },
+    "languages": [
+      {
+        "id": "k",
+        "aliases": [
+          "K",
+          "Klang"
+        ],
+        "extensions": [
+          ".k"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/k-file.svg",
+          "dark": "./icons/k-file.svg"
+        }
+      },
+      {
+        "id": "kl",
+        "aliases": [
+          "KL",
+          "K Library"
+        ],
+        "extensions": [
+          ".kl"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/kl-file.svg",
+          "dark": "./icons/kl-file.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "k",
+        "scopeName": "source.k",
+        "path": "./syntaxes/k.tmLanguage.json"
+      },
+      {
+        "language": "kl",
+        "scopeName": "source.k",
+        "path": "./syntaxes/k.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "k",
+        "path": "./snippets/k.json"
+      },
+      {
+        "language": "kl",
+        "path": "./snippets/k.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "k-file-icons",
+        "label": "K File Icons",
+        "path": "./icons/k-icon-theme.json"
+      }
+    ]
+  }
+}

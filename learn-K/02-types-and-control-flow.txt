@@ -1,0 +1,56 @@
+TYPES AND CONTROL FLOW
+
+Integer types are i8, i16, i32, i64 and u8, u16, u32, u64. Floating types are f8, f16, f32, f64; double is an alias for f64. Other built-in types include bool, char, byte, void, and safe::str.
+
+Pointers use stars before the type. Arrays have a fixed length:
+
+def text: *u8 = "K";
+def matrix_row: [3]i64 = {10, 20, 30};
+
+Take an address with & and dereference a pointer with *:
+
+def value: mut, i64 = 5;
+def address: *i64 = &value;
+*address = 9;
+
+Arithmetic operators include +, -, *, /, %, and **. Comparisons include ==, !=, <, >, <=, and >=. Logical operators are &&, ||, and !. Bitwise operators are &, |, ^, ~, <<, and >>.
+
+Conditional blocks use ifd and >>do:
+
+ifd (value > 0)>>do {
+    safe::print["positive\n"];
+} else>>do {
+    safe::print["not positive\n"];
+}
+
+Loops use for and while:
+
+for (def i: mut, i64 = 0; i < 3; i++)>>do {
+    safe::print["%d\n", i];
+}
+
+while (value > 0)>>do {
+    value--;
+}
+
+break; leaves a loop. continue; proceeds to its next iteration. The loop body is always enclosed in braces.
+
+A class declares typed fields:
+
+class Point {
+    x: i64;
+    y: i64;
+};
+
+An enum uses list::enum. Values increase automatically from zero unless assigned:
+
+list::enum Direction {
+    North = 0,
+    South,
+    East,
+    West
+}
+
+Refer to a variant as Direction::North. Type aliases use set:
+
+set i32, int;

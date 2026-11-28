@@ -1,214 +1,178 @@
 # K Language
 
-**K** is a fast, low-level systems programming language with a clean syntax, a self-hosting compiler, and built-in support for bare-metal/UEFI kernel development.
+K is a statically typed systems language with a self-hosted compiler named `kcc`. Its current syntax and supported constructs are defined by the compiler in `self/`. This guide documents those constructs and keeps examples within that syntax.
 
-> Compiler: `kcc` — compiles faster than `gcc -O0` on the same machine.
+## Install and compile
 
----
+Use the release binary for your platform and make it executable on Linux:
 
-## Contact Me
-   ``` Contacts
-      discord: sick666xd,
-      mail: sickbssick@gmail.com
-   ```
-## About
-   **K** is built first on C, after was rebuild it K itself!
-   ``` Purpose
-      K is supposed to be used for low level programming
-      Having built in features like volatile, inb, outb, inline assembly
-      K is yet in development, with little to no lib's!
-      If experincing bugs or errors, check out the Contact section!
-```
-
-   
-## Recomandation
-
-``` Observation
-   ~ Use Linux for better experience and larger eco system!
-   ~ Windows implementation is still in progress..
-   ~ Mac OS is not in our visor right now!
-   -- To get the leteast patches always check the README!
-``` 
-
-## Comments
-
-``` k
-$unpack-> <Safe>;
-$entry-> <main>;
-
-init::exec main[safe::nul] -> i32 {
-    ;; This is a commment
-    ;; This is where your code goes..
-
-    ret 0;
-}
-```
-
-## Install
-
-Download the latest `kcc` binary from the [Releases](../../releases) page and put it in your PATH:
-
-```bash
-# Linux x86-64
+```sh
 chmod +x kcc
-mv kcc ~/.local/bin/kcc
-kcc --version   # kcc 0.5.4 (K self-hosted, x86_64-linux)
+./kcc --version
 ```
 
----
+Compile and run a program:
 
-## Hello World
-
-```k
-$unpack-> <Safe>;
-$entry-> <main>;
-
-init::exec main[safe::nul] -> i32 {
-    safe::print["Hello, World!\n"];
-    ret 0;
-}
-```
-
-```bash
+```sh
 kcc hello.k -o hello
 ./hello
 ```
 
----
+Common compiler options:
 
-## Language Overview
+| Option | Purpose |
+| --- | --- |
+| `-o <path>` | Set the output path |
+| `-bo [path]` | Build an executable, optionally naming it |
+| `-c` | Produce an object file |
+| `-S` | Produce x86-64 assembly |
+| `-I<dir>` | Add a directory to the `$unpack->` search path |
+| `-l<lib>` | Pass a system library to the linker |
+| `-L<dir>` | Add a system library search directory |
+| `-ff` | Build without the standard C runtime |
+| `-kernel` | Build for a freestanding kernel |
+| `-T <script>` | Use a linker script |
+| `-Wall` or `-derr` | Enable extra compiler warnings |
+| `-Werror` | Treat warnings as errors |
+| `-r` | Build and run |
+| `-time` | Show compiler phase timings |
+| `-h` | Show compiler help |
 
-### Variables
-```k
-def x: i64 = 42;
-def y: mut, f64 = 3.14;   ;; mutable
-def name: *u8 = "Soph";
-def arr: [4]i64 = {1, 2, 3, 4};
+## Libraries
+
+`$unpack->` includes a `.kl` source library in the program. The compiler searches the importing file's directory, the current working directory, directories passed with `-I`, and its configured library directories. A `lib` directory in the current working directory is searched automatically, so a project can keep reusable libraries there:
+
+```text
+project/
+  lib/
+    vgahelp.kl
+  main.k
 ```
 
-### Functions
 ```k
-init::exec add[a: i64, b: i64] -> i64 {
-    ret a + b;
+$unpack-> <vgahelp.kl>;
+```
+
+The `.kl` file is parsed and compiled as part of the program. It is not a separately linked object. Use `-l` for external system libraries such as `-lm`.
+
+## Program structure
+
+```k
+$unpack-> <Safe>;
+$entry-> <main>;
+
+init::exec main[safe::nul] -> i32 {
+    safe::print["Hello, K!\n"];
+    ret 0;
 }
 ```
 
-### Control Flow
+`$unpack-> <Safe>;` enables the Safe runtime in a normal hosted program. `$entry-> <name>;` selects the entry function. Functions are declared with `init::exec`; `init::isr` declares an interrupt handler. A function with no parameters can use `[safe::nul]` or `[nul]`.
+
+## Types and declarations
+
+Built-in types are `void`, `bool`, `char`, `byte`, signed integers `i8`, `i16`, `i32`, `i64`, unsigned integers `u8`, `u16`, `u32`, `u64`, and floating point `f8`, `f16`, `f32`, `f64`. `double` aliases `f64`; `safe::str` is the Safe string type.
+
 ```k
-ifd (x > 0)>>do {
+def count: i64 = 12;
+def total: mut, i64 = 0;
+def label: *u8 = "status";
+def values: [4]i64 = {2, 4, 6, 8};
+```
+
+Variables are immutable by default. Declare a mutable variable with `mut`. A `pub` global is visible to code that unpacks its library:
+
+```k
+def screen_width: pub, u8 = 80;
+```
+
+Pointer types use `*`, and `**` means two pointer levels. Fixed arrays use `[length]type`. The parser also accepts trailing `ar[length]` array syntax. Type aliases use `set`:
+
+```k
+set i32, int;
+```
+
+## Functions and expressions
+
+Parameters have names and types. Return values use `ret`:
+
+```k
+init::exec add[left: i64, right: i64] -> i64 {
+    ret left + right;
+}
+```
+
+Calls and indexing use square brackets. Address and pointer dereference use `&` and `*`. Class members use `.` or `->` according to the expression's type.
+
+K supports arithmetic `+ - * / % **`, comparisons `== != < > <= >=`, logical `&& || !`, and bitwise `& | ^ ~ << >>`. Increment and decrement can be written `++` and `--`.
+
+## Control flow
+
+```k
+ifd (count > 0)>>do {
     safe::print["positive\n"];
 } else>>do {
-    safe::print["non-positive\n"];
+    safe::print["zero or negative\n"];
 }
 
-for (def i: mut, i64 = 0; i < 10; i++)>>do {
+for (def i: mut, i64 = 0; i < 4; i++)>>do {
     safe::print["%d\n", i];
 }
 
-while (x > 0)>>do { x--; }
+while (count > 0)>>do {
+    count--;
+}
 ```
 
-### Classes & Enums
-```k
-class Vec2 {
-    x: f64;
-    y: f64;
-};
+`break;` exits the current loop and `continue;` begins its next iteration. `ifd`, `for`, and `while` conditions are enclosed in parentheses, followed by `>>do` and a block.
 
+## Classes and enums
+
+`class` declares a record whose fields each have an explicit type:
+
+```k
+class Point {
+    x: i64;
+    y: i64;
+};
+```
+
+Enums use `list::enum`. Values auto-increment from zero unless assigned explicitly. Access a variant with `Direction::North` or `Direction@North`.
+
+```k
 list::enum Direction {
     North = 0,
-    South = 1,
-    East  = 2,
-    West  = 3
+    South,
+    East,
+    West
 }
 ```
 
-### Operators
-| Operator | Meaning |
-|:--|:--|
-| `**` | Power (`2 ** 10 = 1024`) |
-| `<<` `>>` | Bit shift |
-| `&` `\|` `^` `~` | Bitwise |
-| `&&` `\|\|` `!` | Logical |
+## Safe I/O and low-level operations
 
-### Format specifiers (`safe::print` / `safe::getin`)
-| Specifier | Type |
-|:--|:--|
-| `%d` | `i64` integer |
-| `%dd` | `f64` float |
-| `%s` | `*u8` string |
-| `%c` | `char` |
+`safe::print[format, values...]` and `safe::getin[format, destinations...]` provide formatted I/O. Supported format specifiers include `%d` for integer, `%dd` for floating point, `%s` for string, `%c` for character, `%b` for boolean, and `%%` for a percent sign.
 
----
+Low-level constructs include `raw::asm["..."];`, `raw::inb[port]`, `raw::inw[port]`, `raw::outb[port, value];`, and `raw::outw[port, value];`. `sizeof[type]` returns a type's size. Use `-ff` or `-kernel` for freestanding targets; kernel programs can also provide a linker script with `-T`.
 
-## Compiler Flags
+## Comments
 
-```
-kcc [flags] <files>
+`;;` begins a line comment. `;*` and `*;` delimit a block comment.
 
-  -o <out>       Output file name
-  -c             Compile to .o (no link)
-  -S             Emit assembly (.s)
-  -ffocus        Fastest build (piped asm + direct ld)
-  -Wall/-derr    Extra warnings (unused vars, shadowing)
-  -Werror        Warnings as errors
-  -I<dir>        Header search path
-  -l<lib>        Link library (e.g. -lSDL2)
-  -ff            Freestanding (no libc)
-  -kernel        Bare-metal kernel mode
-  -T <ld.ld>     Custom linker script
-  -time          Show per-phase timing
-  -r             Build and run
-  -v             Version
-```
+## VS Code
 
----
+Install the extension in `vscode-k/`. It provides syntax highlighting, snippets, compiler diagnostics, and completions for K constructs and library imports. Set `k.kccPath` in VS Code settings if `kcc` is not on `PATH`. Diagnostics use the configured compiler; library imports in the open project are suggested while completing `$unpack->`.
 
-## Kernel / UEFI
+## Learning material
 
-K has first-class support for kernel development:
-
-```k
-$entry-> <kmain>;
-
-def vga: pub, *u16 = 0xB8000;
-
-init::exec kmain[safe::nul] -> void {
-    vga[0] = 'K' | (0x0F << 8);
-    ret;
-}
-```
-
-```bash
-kcc -kernel -ffocus -T linker.ld kernel.k -o kernel.elf
-```
-
-See [`examples/uefi/`](examples/uefi/) for a full UEFI bootable kernel.
-
----
-
+The [`learn-K/`](learn-K/) folder contains a guided introduction, language reference, compiler guide, and bare-metal notes.
 
 ## Examples
 
-| File | Description |
-|:--|:--|
-| [`examples/hello.k`](examples/hello.k) | Hello World + types + loops |
-| [`examples/lowlevel.k`](examples/lowlevel.k) | Port I/O, ISR, raw memory |
-| [`examples/uefi/`](examples/uefi/) | Bootable UEFI kernel (QEMU/OVMF) |
-
----
-
-## Safety
-
-- **Garbage Collector**: When using `$unpack-> <Safe>`, all heap allocations (`malloc`, `calloc`, `realloc`) are GC-tracked and freed automatically on exit.
-- **Immutability by default**: Variables are immutable unless declared `mut`.
-- **Static type checking**: Type mismatches, undefined variables, out-of-bounds array indices, and format string errors are caught at compile time.
-
----
+- [`examples/hello.k`](examples/hello.k): types, formatted output, and loops
+- [`examples/lowlevel.k`](examples/lowlevel.k): pointers and raw memory operations
+- [`examples/kterm_demo.k`](examples/kterm_demo.k): library imports
+- [`examples/uefi/`](examples/uefi/): UEFI kernel example
 
 ## License
-``` Important!
-Proprietary. Binary distributed, only C source is visible (Old Compiler)
-K source is not visible. (New Compiler)
-```
 
+See the repository license and release terms before redistributing the compiler.

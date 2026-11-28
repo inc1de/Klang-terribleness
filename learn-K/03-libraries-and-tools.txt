@@ -1,0 +1,36 @@
+LIBRARIES AND TOOLS
+
+A K library is a .kl source file. Import it with $unpack->:
+
+$unpack-> <vgahelp.kl>;
+
+The .kl contents are parsed and compiled with the importing program. They do not need a separate link step. If the extension is omitted, the compiler adds .kl.
+
+The compiler looks for imports beside the importing file and in its include search paths. A lib directory in the current working directory is searched automatically. The directory beside the kcc executable is also searched. Add another directory with -I:
+
+kcc -Iinclude main.k -o main
+
+Use -l and -L for external system libraries and linker search directories. These options are separate from .kl imports.
+
+Useful options:
+
+-o path selects the output path.
+-bo path builds an executable and optionally names it.
+-c compiles to an object file.
+-S emits assembly.
+-ff builds without the C runtime.
+-kernel selects kernel freestanding mode.
+-T script selects a linker script.
+-Wall enables extra warnings.
+-Werror treats warnings as errors.
+-r builds and runs the result.
+-time displays phase timings.
+-h displays compiler help.
+
+Safe formatted output looks like this:
+
+safe::print["count=%d, label=%s\n", count, label];
+
+The documented format forms include %d for integer, %dd for floating point, %s for string, %c for character, %b for boolean, and %% for a percent sign.
+
+Comments use ;; for a line or ;* and *; around a block. These delimiters are part of the language syntax.

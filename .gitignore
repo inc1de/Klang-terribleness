@@ -1,6 +1,6 @@
 
 self/
-vscode-k/
+vscode-k/*.vsix
 *.o
 *.s
 kcc-c

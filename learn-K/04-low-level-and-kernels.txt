@@ -1,0 +1,37 @@
+LOW-LEVEL K AND KERNELS
+
+K exposes pointers, fixed-size integer types, inline assembly, and basic port I/O for system code.
+
+Pointer and memory example:
+
+def buffer: *u8 = malloc[16];
+buffer[0] = 'K';
+buffer[1] = 0;
+free[buffer];
+
+The Safe runtime can track heap allocations in hosted programs that unpack Safe. Freestanding programs use -ff or -kernel and should not depend on hosted runtime services.
+
+Raw operations supported by the compiler include:
+
+raw::asm["nop"];
+def byte_value: u8 = raw::inb[0x60];
+def word_value: u16 = raw::inw[0x60];
+raw::outb[0xE9, byte_value];
+raw::outw[0xE9, word_value];
+
+Port I/O and direct memory access are hardware-specific. A kernel entry function can write to a memory-mapped display buffer:
+
+$entry-> <kmain>;
+
+def vga: pub, *u16 = 0xB8000;
+
+init::exec kmain[nul] -> void {
+    vga[0] = 'K' | (0x0F << 8);
+    ret;
+}
+
+Build a kernel using a linker script:
+
+kcc -kernel -T linker.ld kernel.k -o kernel.elf
+
+The UEFI sample in examples/uefi/ includes its own Makefile, entry assembly, and linker script. Follow the example's boot setup when producing a UEFI image.
