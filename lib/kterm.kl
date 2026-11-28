@@ -1,0 +1,192 @@
+;; kterm.kl — Terminal colours, styles, and cursor control (ANSI escape codes)
+;; Usage: $unpack-> <kterm.kl>;
+
+;; ─── Foreground colours ───────────────────────────────────────────────────────
+
+def TERM_FG_BLACK:   pub, *u8 = "\033[30m";
+def TERM_FG_RED:     pub, *u8 = "\033[31m";
+def TERM_FG_GREEN:   pub, *u8 = "\033[32m";
+def TERM_FG_YELLOW:  pub, *u8 = "\033[33m";
+def TERM_FG_BLUE:    pub, *u8 = "\033[34m";
+def TERM_FG_MAGENTA: pub, *u8 = "\033[35m";
+def TERM_FG_CYAN:    pub, *u8 = "\033[36m";
+def TERM_FG_WHITE:   pub, *u8 = "\033[37m";
+
+;; Bright variants
+def TERM_FG_BRIGHT_BLACK:   pub, *u8 = "\033[90m";
+def TERM_FG_BRIGHT_RED:     pub, *u8 = "\033[91m";
+def TERM_FG_BRIGHT_GREEN:   pub, *u8 = "\033[92m";
+def TERM_FG_BRIGHT_YELLOW:  pub, *u8 = "\033[93m";
+def TERM_FG_BRIGHT_BLUE:    pub, *u8 = "\033[94m";
+def TERM_FG_BRIGHT_MAGENTA: pub, *u8 = "\033[95m";
+def TERM_FG_BRIGHT_CYAN:    pub, *u8 = "\033[96m";
+def TERM_FG_BRIGHT_WHITE:   pub, *u8 = "\033[97m";
+
+;; ─── Background colours ───────────────────────────────────────────────────────
+
+def TERM_BG_BLACK:   pub, *u8 = "\033[40m";
+def TERM_BG_RED:     pub, *u8 = "\033[41m";
+def TERM_BG_GREEN:   pub, *u8 = "\033[42m";
+def TERM_BG_YELLOW:  pub, *u8 = "\033[43m";
+def TERM_BG_BLUE:    pub, *u8 = "\033[44m";
+def TERM_BG_MAGENTA: pub, *u8 = "\033[45m";
+def TERM_BG_CYAN:    pub, *u8 = "\033[46m";
+def TERM_BG_WHITE:   pub, *u8 = "\033[47m";
+
+;; Bright variants
+def TERM_BG_BRIGHT_BLACK:   pub, *u8 = "\033[100m";
+def TERM_BG_BRIGHT_RED:     pub, *u8 = "\033[101m";
+def TERM_BG_BRIGHT_GREEN:   pub, *u8 = "\033[102m";
+def TERM_BG_BRIGHT_YELLOW:  pub, *u8 = "\033[103m";
+def TERM_BG_BRIGHT_BLUE:    pub, *u8 = "\033[104m";
+def TERM_BG_BRIGHT_MAGENTA: pub, *u8 = "\033[105m";
+def TERM_BG_BRIGHT_CYAN:    pub, *u8 = "\033[106m";
+def TERM_BG_BRIGHT_WHITE:   pub, *u8 = "\033[107m";
+
+;; ─── Styles ───────────────────────────────────────────────────────────────────
+
+def TERM_RESET:     pub, *u8 = "\033[0m";
+def TERM_BOLD:      pub, *u8 = "\033[1m";
+def TERM_DIM:       pub, *u8 = "\033[2m";
+def TERM_ITALIC:    pub, *u8 = "\033[3m";
+def TERM_UNDERLINE: pub, *u8 = "\033[4m";
+def TERM_BLINK:     pub, *u8 = "\033[5m";
+def TERM_REVERSE:   pub, *u8 = "\033[7m";
+def TERM_STRIKE:    pub, *u8 = "\033[9m";
+
+;; ─── Cursor movement ─────────────────────────────────────────────────────────
+
+;; Move cursor to row, col (1-based)
+init::exec term_move[row: i64, col: i64] -> void {
+    printf["\033[%lld;%lldH", row, col];
+    ret;
+}
+
+;; Move cursor up N lines
+init::exec term_up[n: i64] -> void {
+    printf["\033[%lldA", n];
+    ret;
+}
+
+;; Move cursor down N lines
+init::exec term_down[n: i64] -> void {
+    printf["\033[%lldB", n];
+    ret;
+}
+
+;; Move cursor right N columns
+init::exec term_right[n: i64] -> void {
+    printf["\033[%lldC", n];
+    ret;
+}
+
+;; Move cursor left N columns
+init::exec term_left[n: i64] -> void {
+    printf["\033[%lldD", n];
+    ret;
+}
+
+;; Save and restore cursor position
+init::exec term_save[safe::nul] -> void {
+    printf["\033[s"];
+    ret;
+}
+
+init::exec term_restore[safe::nul] -> void {
+    printf["\033[u"];
+    ret;
+}
+
+;; ─── Screen control ───────────────────────────────────────────────────────────
+
+;; Clear entire screen and move cursor to top-left
+init::exec term_clear[safe::nul] -> void {
+    printf["\033[2J\033[H"];
+    ret;
+}
+
+;; Clear from cursor to end of line
+init::exec term_clear_line[safe::nul] -> void {
+    printf["\033[K"];
+    ret;
+}
+
+;; Clear from cursor to end of screen
+init::exec term_clear_down[safe::nul] -> void {
+    printf["\033[J"];
+    ret;
+}
+
+;; Hide and show cursor
+init::exec term_hide_cursor[safe::nul] -> void {
+    printf["\033[?25l"];
+    ret;
+}
+
+init::exec term_show_cursor[safe::nul] -> void {
+    printf["\033[?25h"];
+    ret;
+}
+
+;; ─── Convenience print helpers ────────────────────────────────────────────────
+
+;; Print a string in a given colour, then reset
+init::exec term_print_col[color: *u8, msg: *u8] -> void {
+    printf["%s%s%s", color, msg, TERM_RESET];
+    ret;
+}
+
+;; Print a coloured line (adds newline)
+init::exec term_println_col[color: *u8, msg: *u8] -> void {
+    printf["%s%s%s\n", color, msg, TERM_RESET];
+    ret;
+}
+
+;; Shortcuts: coloured println
+init::exec term_red[msg: *u8] -> void {
+    term_println_col[TERM_FG_RED, msg];
+    ret;
+}
+
+init::exec term_green[msg: *u8] -> void {
+    term_println_col[TERM_FG_GREEN, msg];
+    ret;
+}
+
+init::exec term_yellow[msg: *u8] -> void {
+    term_println_col[TERM_FG_YELLOW, msg];
+    ret;
+}
+
+init::exec term_blue[msg: *u8] -> void {
+    term_println_col[TERM_FG_BLUE, msg];
+    ret;
+}
+
+init::exec term_cyan[msg: *u8] -> void {
+    term_println_col[TERM_FG_CYAN, msg];
+    ret;
+}
+
+init::exec term_bold[msg: *u8] -> void {
+    printf["%s%s%s\n", TERM_BOLD, msg, TERM_RESET];
+    ret;
+}
+
+;; ─── Progress bar ────────────────────────────────────────────────────────────
+
+;; Draw a simple progress bar: term_progress[40, 7, 10] = 70% filled in 40 chars
+;; filled_char and empty_char let you customise e.g. '#' and '-'
+init::exec term_progress[width: i64, done: i64, total: i64] -> void {
+    def filled: i64 = (done * width) / total;
+    printf["%s[", TERM_FG_GREEN];
+    for (def i: mut, i64 = 0; i < width; i++)>>do {
+        ifd (i < filled)>>do {
+            printf["#"];
+        } else>>do {
+            printf["-"];
+        }
+    }
+    printf["]%s %lld%%", TERM_RESET, (done * 100) / total];
+    ret;
+}
