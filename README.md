@@ -4,7 +4,7 @@
 
 K is a statically typed systems language for low-level programs, kernels, and UEFI experiments. The `kcc` compiler turns K source into native x86-64 programs, with hosted and freestanding modes for Linux and Windows.
 
-**K 0.6.0** · **Linux x86-64** · **Windows x86-64** · **Self-hosted compiler**
+**K 0.6.0** · **Linux x86-64** · **Windows x86-64** 
 
 K keeps a small syntax and exposes systems-level control through typed pointers, fixed-size arrays, direct memory access, port I/O, and inline assembly. K libraries use `.kl` files and are found automatically in project and compiler `lib/` folders.
 
